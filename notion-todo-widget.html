@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>To-do List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --border: #E8E4DC;
+    --border-hover: #D4CFC4;
+    --text: #1C1A17;
+    --text-muted: #8A8680;
+    --text-faint: #BAB6AF;
+    --accent: #2D5A3D;
+    --accent-light: #EAF3DE;
+    --accent-mid: #639922;
+    --danger: #8B3A2A;
+    --strike: #C4BFB7;
+    --serif: 'Instrument Serif', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+  }
+
+  html, body {
+    height: 100%;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  body {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem;
+    min-height: 100vh;
+  }
+
+  .widget {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  /* Header */
+  .header {
+    margin-bottom: 1.5rem;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .widget-title {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--text);
+    line-height: 1.1;
+  }
+
+  .tomorrow-badge {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-light);
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+    margin-top: 6px;
+    text-transform: uppercase;
+  }
+
+  .date-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    margin-bottom: 1.5rem;
+  }
+
+  .progress-bar-bg {
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  .progress-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Add task */
+  .add-section {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+
+  .add-input {
+    flex: 1;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.15s;
+    box-shadow: var(--shadow);
+  }
+
+  .add-input::placeholder { color: var(--text-faint); }
+  .add-input:focus { border-color: var(--accent); }
+
+  .add-btn {
+    font-family: var(--sans);
+    font-size: 18px;
+    font-weight: 300;
+    color: var(--surface);
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-sm);
+    width: 38px;
+    height: 38px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.15s, transform 0.1s;
+    flex-shrink: 0;
+    box-shadow: var(--shadow);
+  }
+
+  .add-btn:hover { opacity: 0.85; }
+  .add-btn:active { transform: scale(0.95); }
+
+  /* Task list */
+  .tasks-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-faint);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 4px 0 2px;
+    margin-top: 4px;
+  }
+
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    transition: border-color 0.15s, opacity 0.4s, transform 0.4s;
+    animation: slideIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .task-item:hover { border-color: var(--border-hover); }
+
+  .task-item.done {
+    opacity: 0.55;
+    border-color: var(--border);
+  }
+
+  .task-item.removing {
+    opacity: 0;
+    transform: translateX(16px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  /* Checkbox */
+  .cb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-hover);
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, border-color 0.2s;
+    background: transparent;
+  }
+
+  .cb:hover { border-color: var(--accent); }
+
+  .cb.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .cb svg { display: none; }
+  .cb.checked svg { display: block; }
+
+  /* Task text */
+  .task-text {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.4;
+    transition: color 0.2s;
+  }
+
+  .task-item.done .task-text {
+    text-decoration: line-through;
+    color: var(--strike);
+  }
+
+  /* Delete */
+  .del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-faint);
+    font-size: 16px;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 4px;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s;
+  }
+
+  .task-item:hover .del { opacity: 1; }
+  .del:hover { color: var(--danger); }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--text-faint);
+    font-size: 13px;
+    font-style: italic;
+    font-family: var(--serif);
+    font-size: 16px;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .auto-note {
+    font-size: 11px;
+    color: var(--text-faint);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .pulse-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-mid);
+    animation: pulse 2s infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .clear-btn {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+    letter-spacing: 0.02em;
+  }
+
+  .clear-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--text);
+    color: var(--surface);
+    font-size: 12px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+    font-family: var(--sans);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="widget">
+  <div class="header">
+    <div class="header-top">
+      <div class="widget-title">To-do</div>
+      <div class="tomorrow-badge" id="day-badge">amanhã</div>
+    </div>
+    <div class="date-sub" id="date-sub"></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill"></div>
+    </div>
+    <div class="progress-label">
+      <span id="prog-text">0 concluídas</span>
+      <span id="prog-pct">0%</span>
+    </div>
+  </div>
+
+  <div class="add-section">
+    <input class="add-input" type="text" id="task-input" placeholder="Adicionar tarefa para amanhã..." />
+    <button class="add-btn" onclick="addTask()" title="Adicionar">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <line x1="7" y1="1" x2="7" y2="13" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="1" y1="7" x2="13" y2="7" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="tasks-container" id="tasks-container"></div>
+
+  <div class="footer">
+    <div class="auto-note">
+      <div class="pulse-dot"></div>
+      concluídas somem em 3s
+    </div>
+    <button class="clear-btn" onclick="clearAll()">limpar tudo</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'widget_todo_v2';
+let tasks = [];
+let autoTimer = null;
+
+function getTomorrow() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return d;
+}
+
+function formatDate(d) {
+  return d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+function getDayLabel(d) {
+  const days = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+  return days[d.getDay()];
+}
+
+function initDate() {
+  const t = getTomorrow();
+  document.getElementById('date-sub').textContent = formatDate(t);
+  document.getElementById('day-badge').textContent = getDayLabel(t);
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    const today = new Date().toDateString();
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (data.date === today) {
+        tasks = data.tasks || [];
+      } else {
+        tasks = [];
+      }
+    }
+  } catch(e) { tasks = []; }
+}
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ date: new Date().toDateString(), tasks }));
+  } catch(e) {}
+}
+
+function addTask() {
+  const inp = document.getElementById('task-input');
+  const name = inp.value.trim();
+  if (!name) return;
+  tasks.push({ id: Date.now(), name, done: false });
+  inp.value = '';
+  save();
+  render();
+  inp.focus();
+}
+
+function toggle(id) {
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  t.done = !t.done;
+  save();
+  render();
+  if (t.done) scheduleRemoval();
+}
+
+function remove(id) {
+  tasks = tasks.filter(x => x.id !== id);
+  save();
+  render();
+}
+
+function clearAll() {
+  if (tasks.length === 0) return;
+  tasks = [];
+  save();
+  render();
+  toast('Lista limpa!');
+}
+
+function scheduleRemoval() {
+  if (autoTimer) clearTimeout(autoTimer);
+  autoTimer = setTimeout(() => {
+    const done = tasks.filter(t => t.done);
+    if (done.length === 0) return;
+
+    done.forEach(t => {
+      const el = document.querySelector(`[data-id="${t.id}"]`);
+      if (el) el.classList.add('removing');
+    });
+
+    setTimeout(() => {
+      const count = done.length;
+      tasks = tasks.filter(t => !t.done);
+      save();
+      render();
+      toast(`${count} tarefa${count > 1 ? 's' : ''} concluída${count > 1 ? 's' : ''} removida${count > 1 ? 's' : ''}`);
+    }, 380);
+  }, 3000);
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function updateProgress() {
+  const total = tasks.length;
+  const done = tasks.filter(t => t.done).length;
+  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('prog-text').textContent = `${done} concluída${done !== 1 ? 's' : ''}`;
+  document.getElementById('prog-pct').textContent = pct + '%';
+}
+
+function render() {
+  const container = document.getElementById('tasks-container');
+  container.innerHTML = '';
+
+  const pending = tasks.filter(t => !t.done);
+  const done = tasks.filter(t => t.done);
+
+  if (tasks.length === 0) {
+    const em = document.createElement('div');
+    em.className = 'empty';
+    em.textContent = 'Nenhuma tarefa ainda…';
+    container.appendChild(em);
+    updateProgress();
+    return;
+  }
+
+  if (pending.length > 0) {
+    const lbl = document.createElement('div');
+    lbl.className = 'section-label';
+    lbl.textContent = 'Pendentes';
+    container.appendChild(lbl);
+    pending.forEach(t => container.appendChild(makeItem(t)));
+  }
+
+  if (done.length > 0) {
+    const lbl = document.createElement('div');
+    lbl.className = 'section-label';
+    lbl.textContent = 'Concluídas';
+    container.appendChild(lbl);
+    done.forEach(t => container.appendChild(makeItem(t)));
+  }
+
+  updateProgress();
+}
+
+function makeItem(t) {
+  const wrap = document.createElement('div');
+  wrap.className = 'task-item' + (t.done ? ' done' : '');
+  wrap.dataset.id = t.id;
+
+  const cb = document.createElement('div');
+  cb.className = 'cb' + (t.done ? ' checked' : '');
+  cb.innerHTML = `<svg width="10" height="7" viewBox="0 0 10 7" fill="none"><polyline points="1,3.5 4,6 9,1" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  cb.onclick = () => toggle(t.id);
+
+  const txt = document.createElement('span');
+  txt.className = 'task-text';
+  txt.textContent = t.name;
+
+  const del = document.createElement('button');
+  del.className = 'del';
+  del.innerHTML = '×';
+  del.title = 'Remover';
+  del.onclick = (e) => { e.stopPropagation(); remove(t.id); };
+
+  wrap.appendChild(cb);
+  wrap.appendChild(txt);
+  wrap.appendChild(del);
+  return wrap;
+}
+
+document.getElementById('task-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addTask();
+});
+
+initDate();
+load();
+render();
+</script>
+</body>
+</html>
