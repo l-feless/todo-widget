@@ -359,7 +359,7 @@
   <div class="header">
     <div class="header-top">
       <div class="widget-title">To-do</div>
-      <div class="tomorrow-badge" id="day-badge">amanhã</div>
+      <div class="tomorrow-badge" id="day-badge">hoje</div>
     </div>
     <div class="date-sub" id="date-sub"></div>
   </div>
@@ -375,7 +375,7 @@
   </div>
 
   <div class="add-section">
-    <input class="add-input" type="text" id="task-input" placeholder="Adicionar tarefa para amanhã..." />
+    <input class="add-input" type="text" id="task-input" placeholder="Adicionar tarefa para hoje..." />
     <button class="add-btn" onclick="addTask()" title="Adicionar">
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
         <line x1="7" y1="1" x2="7" y2="13" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
@@ -402,10 +402,8 @@ const KEY = 'widget_todo_v2';
 let tasks = [];
 let autoTimer = null;
 
-function getTomorrow() {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return d;
+function getToday() {
+  return new Date();
 }
 
 function formatDate(d) {
@@ -413,12 +411,12 @@ function formatDate(d) {
 }
 
 function getDayLabel(d) {
-  const days = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+  const days = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
   return days[d.getDay()];
 }
 
 function initDate() {
-  const t = getTomorrow();
+  const t = getToday();
   document.getElementById('date-sub').textContent = formatDate(t);
   document.getElementById('day-badge').textContent = getDayLabel(t);
 }
@@ -433,6 +431,7 @@ function load() {
         tasks = data.tasks || [];
       } else {
         tasks = [];
+        save();
       }
     }
   } catch(e) { tasks = []; }
